@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Детекция эпилептических приступов - ЭЭГ</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 16px;
+    }
+
+    .row {
+      margin-bottom: 12px;
+    }
+
+    input[type='text'] {
+      width: 500px;
+      padding: 6px;
+    }
+
+    button {
+      padding: 8px 12px;
+      margin-left: 8px;
+    }
+
+    pre {
+      background: #f6f8fa;
+      padding: 12px;
+      border-radius: 4px;
+      max-height: 240px;
+      overflow: auto;
+    }
+
+    .status {
+      margin-top: 8px;
+    }
+  </style>
+</head>
+
+<body>
+  <h2>Детекция эпилептических приступов</h2>
+  <div class="row">
+    <label><strong>Путь к EDF файлу:</strong></label><br />
+    <input id="edfPath" type="text" placeholder="Выберите EDF файл для анализа..." />
+    <button onclick="pickFile('edfPath')">Обзор...</button>
+  </div>
+  <div class="row">
+    <label><strong>Режим анализа:</strong></label><br />
+    <label style="margin-right: 20px;">
+      <input type="radio" name="scanMode" id="scanModeWhole" value="whole" checked onchange="toggleScanMode()" />
+      Анализ всего файла
+    </label>
+    <label>
+      <input type="radio" name="scanMode" id="scanModeWindow" value="window" onchange="toggleScanMode()" />
+      Анализ интервала
+    </label>
+  </div>
+  <div class="row" id="windowModeParams" style="display: none;">
+    <label>Начало интервала (сек):</label>
+    <input id="startSec" type="number" value="0" style="width: 80px;" />
+    <label style="margin-left: 12px;">Конец интервала (сек):</label>
+    <input id="endSec" type="number" value="12" style="width: 80px;" />
+    <label style="margin-left: 12px; color: #666; font-size: 12px;" id="windowDurationLabel">
+      Длительность: 12 сек
+    </label>
+  </div>
+  <div class="row">
+    <label>
+      <input id="exportWave" type="checkbox" checked />
+      Визуализация ЭЭГ сигналов
+    </label>
+  </div>
+  <div class="row">
+    <button onclick="run()" style="font-size: 14px; padding: 10px 20px;">Запустить анализ</button>
+    <button id="saveReportBtn" onclick="saveReport()" style="font-size: 14px; padding: 10px 20px;" disabled>Сохранить
+      отчет</button>
+    <span class="status" id="status"></span>
+  </div>
+  <div class="row">
+    <h3>Результаты анализа</h3>
+    <pre id="result"></pre>
+  </div>
+  <div class="row">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+      <h3>Визуализация ЭЭГ сигналов (19 каналов)</h3>
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <div style="display: flex; align-items: center; gap: 5px;">
+          <label for="zoomRange">Масштаб:</label>
+          <input type="range" id="zoomRange" min="1" max="20" step="0.5" value="1" oninput="updateZoom(this.value)">
+          <span id="zoomValue" style="min-width: 30px;">1x</span>
+        </div>
+        <button id="saveGraphBtn" onclick="saveGraph()" style="font-size: 14px; padding: 10px 20px;" disabled>Сохранить
+          график</button>
+      </div>
+    </div>
+    <div id="canvasContainer"
+      style="width: 100%; overflow-x: auto; border:1px solid #ddd; background: #fff; position: relative;">
+      <canvas id="waveCanvas" width="1200" height="950"></canvas>
+    </div>
+    <div style="font-size:12px; margin-top:8px;">
+      <strong>Легенда:</strong><br />
+      <span style="background-color:rgba(255,165,0,0.25); padding:2px 8px;">Оранжевый фон</span> — cfsz на каналах,
+      которые модель считает наиболее релевантными<br />
+      <span style="background-color:rgba(255,0,0,0.25); padding:2px 8px;">Красный фон</span> — gnsz на релевантных
+      каналах<br />
+      <span style="background-color:rgba(46,204,113,0.25); padding:2px 8px;">Зеленый фон</span> — absz на релевантных
+      каналах<br />
+      <span style="background-color:rgba(128,0,128,0.25); color:#fff; padding:2px 8px;">Фиолетовый фон</span> — ctsz на
+      релевантных каналах<br />
+      <span style="color:#0066cc; font-weight:bold;">Синяя линия</span> — ЭЭГ сигнал (каждый из 19 каналов отображается
+      отдельно)
+    </div>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+
+</html>

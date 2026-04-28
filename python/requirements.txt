@@ -1,0 +1,11 @@
+torch
+numpy
+pandas
+mne
+mne-connectivity
+scikit-learn
+joblib
+dotted-dict
+nltk
+pyyaml
+seaborn
